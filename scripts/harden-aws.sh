@@ -30,12 +30,16 @@ echo ""
 echo "=== Enabling account-level S3 public access block ==="
 BLOCK_CONFIG=$(mktemp)
 trap 'rm -f "$BLOCK_CONFIG"' EXIT
+# Block ACLs but allow public bucket policies.
+# If you host static websites on S3, those buckets need public read policies.
+# Setting BlockPublicPolicy/RestrictPublicBuckets to true will break them.
+# If you have NO public S3 websites, set all four to true.
 cat > "$BLOCK_CONFIG" << 'EOF'
 {
   "BlockPublicAcls": true,
   "IgnorePublicAcls": true,
-  "BlockPublicPolicy": true,
-  "RestrictPublicBuckets": true
+  "BlockPublicPolicy": false,
+  "RestrictPublicBuckets": false
 }
 EOF
 $AWS s3control put-public-access-block \
